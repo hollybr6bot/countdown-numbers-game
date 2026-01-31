@@ -31,11 +31,10 @@ const initialState = {
   
   // Player's working area
   availableNumbers: [], // Numbers still available to use
-  currentExpression: [], // Current expression being built
-  intermediateResults: [], // Stack of intermediate calculations
+  intermediateResults: [], // Results from calculations
   
   // History
-  steps: [], // Array of { expression, result }
+  steps: [], // Array of { expression, result, usedIds }
   
   // Results
   playerResult: null,
@@ -63,11 +62,10 @@ export const gameSlice = createSlice({
     startGame: (state) => {
       const numbers = generateNumbers(state.largeCount)
       state.numbers = numbers
-      state.availableNumbers = numbers.map((n, i) => ({ value: n, id: i, used: false }))
+      state.availableNumbers = numbers.map((n, i) => ({ value: n, id: `num-${i}`, used: false }))
       state.target = generateTarget()
       state.gamePhase = 'playing'
       state.timeRemaining = 30
-      state.currentExpression = []
       state.intermediateResults = []
       state.steps = []
       state.playerResult = null
@@ -83,96 +81,88 @@ export const gameSlice = createSlice({
       }
     },
     
-    selectNumber: (state, action) => {
-      const { id, value, isIntermediate } = action.payload
+    applyOperation: (state, action) => {
+      const { first, second, operator } = action.payload
       
-      if (state.currentExpression.length === 0 || state.currentExpression.length === 2) {
-        // Selecting first number or second number
-        if (isIntermediate) {
-          const idx = state.intermediateResults.findIndex(r => r.id === id)
-          if (idx !== -1) {
-            state.currentExpression.push({ type: 'number', value, id, isIntermediate: true })
-            state.intermediateResults.splice(idx, 1)
-          }
+      const result = evaluateExpression(first.value, operator, second.value)
+      
+      if (result !== null && result > 0) {
+        // Mark original numbers as used
+        if (first.isIntermediate) {
+          state.intermediateResults = state.intermediateResults.filter(n => n.id !== first.id)
         } else {
-          const numObj = state.availableNumbers.find(n => n.id === id && !n.used)
-          if (numObj) {
-            numObj.used = true
-            state.currentExpression.push({ type: 'number', value, id, isIntermediate: false })
-          }
-        }
-      }
-    },
-    
-    selectOperator: (state, action) => {
-      if (state.currentExpression.length === 1) {
-        state.currentExpression.push({ type: 'operator', value: action.payload })
-      }
-    },
-    
-    calculate: (state) => {
-      if (state.currentExpression.length === 3) {
-        const [first, op, second] = state.currentExpression
-        const result = evaluateExpression(first.value, op.value, second.value)
-        
-        if (result !== null && result > 0) {
-          // Valid calculation
-          const step = {
-            expression: `${first.value} ${op.value} ${second.value} = ${result}`,
-            result
-          }
-          state.steps.push(step)
-          
-          // Add result to intermediate results
-          state.intermediateResults.push({
-            value: result,
-            id: `int-${state.steps.length}`,
-          })
-          
-          state.playerResult = result
-          
-          // Check for win
-          if (result === state.target) {
-            state.gamePhase = 'finished'
-          }
+          const numObj = state.availableNumbers.find(n => n.id === first.id)
+          if (numObj) numObj.used = true
         }
         
-        state.currentExpression = []
-      }
-    },
-    
-    clearExpression: (state) => {
-      // Return numbers to available pool
-      state.currentExpression.forEach(item => {
-        if (item.type === 'number') {
-          if (item.isIntermediate) {
-            state.intermediateResults.push({ value: item.value, id: item.id })
-          } else {
-            const numObj = state.availableNumbers.find(n => n.id === item.id)
-            if (numObj) numObj.used = false
-          }
+        if (second.isIntermediate) {
+          state.intermediateResults = state.intermediateResults.filter(n => n.id !== second.id)
+        } else {
+          const numObj = state.availableNumbers.find(n => n.id === second.id)
+          if (numObj) numObj.used = true
         }
-      })
-      state.currentExpression = []
+        
+        // Add step to history
+        const step = {
+          expression: `${first.value} ${operator} ${second.value} = ${result}`,
+          result,
+          firstId: first.id,
+          secondId: second.id,
+          firstIsIntermediate: first.isIntermediate,
+          secondIsIntermediate: second.isIntermediate,
+          firstValue: first.value,
+          secondValue: second.value,
+        }
+        state.steps.push(step)
+        
+        // Add result to intermediate results
+        state.intermediateResults.push({
+          value: result,
+          id: `result-${state.steps.length}`,
+        })
+        
+        state.playerResult = result
+        
+        // Check for win
+        if (result === state.target) {
+          state.gamePhase = 'finished'
+        }
+      }
     },
     
     undoLastStep: (state) => {
       if (state.steps.length > 0) {
-        // Remove last intermediate result
+        const lastStep = state.steps.pop()
+        
+        // Remove the result that was created
         state.intermediateResults.pop()
-        state.steps.pop()
         
-        // Reset all numbers and rebuild state from steps
-        state.availableNumbers = state.numbers.map((n, i) => ({ value: n, id: i, used: false }))
-        state.intermediateResults = []
+        // Restore the numbers that were used
+        if (lastStep.firstIsIntermediate) {
+          state.intermediateResults.push({
+            value: lastStep.firstValue,
+            id: lastStep.firstId,
+          })
+        } else {
+          const numObj = state.availableNumbers.find(n => n.id === lastStep.firstId)
+          if (numObj) numObj.used = false
+        }
         
-        // Replay steps to restore state
-        // This is a simplified version - in a real game you'd track which numbers were used in each step
+        if (lastStep.secondIsIntermediate) {
+          state.intermediateResults.push({
+            value: lastStep.secondValue,
+            id: lastStep.secondId,
+          })
+        } else {
+          const numObj = state.availableNumbers.find(n => n.id === lastStep.secondId)
+          if (numObj) numObj.used = false
+        }
+        
+        // Update player result
         state.playerResult = state.steps.length > 0 
           ? state.steps[state.steps.length - 1].result 
           : null
       }
-      state.currentExpression = []
     },
     
     endGame: (state) => {
@@ -193,10 +183,7 @@ export const {
   setLargeCount,
   startGame,
   tick,
-  selectNumber,
-  selectOperator,
-  calculate,
-  clearExpression,
+  applyOperation,
   undoLastStep,
   endGame,
   setSolution,

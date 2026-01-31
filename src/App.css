@@ -566,6 +566,136 @@
   box-shadow: 0 5px 20px rgba(30, 136, 229, 0.4);
 }
 
+/* Instructions */
+.instructions {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+
+/* Drag and Drop States */
+.number-tile {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.number-tile:active {
+  cursor: grabbing;
+}
+
+.number-tile.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
+.number-tile.drop-target {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(255, 152, 0, 0.6);
+  border: 3px solid var(--secondary);
+}
+
+/* Operator Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+.operator-modal {
+  background: var(--bg-card);
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+  min-width: 300px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  animation: modalSlideIn 0.2s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-numbers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.modal-number {
+  background: var(--primary);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.modal-operator {
+  font-size: 2rem;
+  color: var(--secondary);
+}
+
+.modal-operators {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.modal-operator-btn {
+  width: 70px;
+  height: 70px;
+  background: var(--bg-light);
+  border: 2px solid var(--secondary);
+  border-radius: 0.5rem;
+  color: var(--secondary);
+  font-size: 2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.modal-operator-btn:hover {
+  background: var(--secondary);
+  color: white;
+  transform: scale(1.05);
+}
+
+.modal-cancel {
+  background: transparent;
+  border: 1px solid var(--text-muted);
+  color: var(--text-muted);
+  padding: 0.5rem 1.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+
+.modal-cancel:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 /* Responsive */
 @media (max-width: 480px) {
   .header h1 {
@@ -586,5 +716,11 @@
   
   .target-value {
     font-size: 2rem;
+  }
+  
+  .modal-operator-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 1.75rem;
   }
 }

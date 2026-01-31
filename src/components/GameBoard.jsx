@@ -1,9 +1,7 @@
+import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import {
-  selectNumber,
-  selectOperator,
-  calculate,
-  clearExpression,
+  applyOperation,
   undoLastStep,
   endGame,
 } from '../store/gameSlice'
@@ -14,20 +12,68 @@ function GameBoard() {
     target,
     timeRemaining,
     availableNumbers,
-    currentExpression,
     intermediateResults,
     steps,
     playerResult,
   } = useSelector(state => state.game)
   
+  const [draggedNumber, setDraggedNumber] = useState(null)
+  const [dropTarget, setDropTarget] = useState(null)
+  const [showOperatorModal, setShowOperatorModal] = useState(false)
+  const [pendingOperation, setPendingOperation] = useState(null)
+  
   const operators = ['+', '-', '×', '÷']
   
-  const handleNumberClick = (num) => {
-    dispatch(selectNumber(num))
-    // Auto-calculate when expression is complete
-    setTimeout(() => {
-      dispatch(calculate())
-    }, 50)
+  const handleDragStart = (e, num) => {
+    setDraggedNumber(num)
+    e.dataTransfer.effectAllowed = 'move'
+  }
+  
+  const handleDragOver = (e, num) => {
+    e.preventDefault()
+    if (draggedNumber && draggedNumber.id !== num.id) {
+      setDropTarget(num)
+    }
+  }
+  
+  const handleDragLeave = () => {
+    setDropTarget(null)
+  }
+  
+  const handleDrop = (e, targetNum) => {
+    e.preventDefault()
+    if (draggedNumber && draggedNumber.id !== targetNum.id) {
+      // Show operator selection modal
+      setPendingOperation({
+        first: draggedNumber,
+        second: targetNum
+      })
+      setShowOperatorModal(true)
+    }
+    setDraggedNumber(null)
+    setDropTarget(null)
+  }
+  
+  const handleDragEnd = () => {
+    setDraggedNumber(null)
+    setDropTarget(null)
+  }
+  
+  const handleOperatorSelect = (operator) => {
+    if (pendingOperation) {
+      dispatch(applyOperation({
+        first: pendingOperation.first,
+        second: pendingOperation.second,
+        operator
+      }))
+    }
+    setShowOperatorModal(false)
+    setPendingOperation(null)
+  }
+  
+  const cancelOperation = () => {
+    setShowOperatorModal(false)
+    setPendingOperation(null)
   }
   
   const getTimerClass = () => {
@@ -36,13 +82,10 @@ function GameBoard() {
     return 'timer'
   }
   
-  const formatExpression = () => {
-    return currentExpression.map((item, i) => (
-      <span key={i} className={`expr-item ${item.type}`}>
-        {item.value}
-      </span>
-    ))
-  }
+  const allNumbers = [
+    ...availableNumbers.filter(n => !n.used).map(n => ({ ...n, isIntermediate: false })),
+    ...intermediateResults.map(n => ({ ...n, isIntermediate: true }))
+  ]
   
   return (
     <div className="game-board">
@@ -58,69 +101,29 @@ function GameBoard() {
         </div>
       </div>
       
-      {/* Current Expression */}
-      <div className="expression-area">
-        <div className="current-expression">
-          {currentExpression.length > 0 ? formatExpression() : (
-            <span className="placeholder">Select a number...</span>
-          )}
-        </div>
+      {/* Instructions */}
+      <div className="instructions">
+        Drag a number onto another to combine them
       </div>
       
-      {/* Available Numbers */}
+      {/* All Available Numbers */}
       <div className="numbers-section">
         <h3>Numbers</h3>
         <div className="number-tiles">
-          {availableNumbers.map((num) => (
+          {allNumbers.map((num) => (
             <button
               key={num.id}
-              className={`number-tile ${num.used ? 'used' : ''}`}
-              onClick={() => !num.used && handleNumberClick({ 
-                id: num.id, 
-                value: num.value, 
-                isIntermediate: false 
-              })}
-              disabled={num.used}
+              className={`number-tile ${num.isIntermediate ? 'intermediate' : ''} ${
+                draggedNumber?.id === num.id ? 'dragging' : ''
+              } ${dropTarget?.id === num.id ? 'drop-target' : ''}`}
+              draggable
+              onDragStart={(e) => handleDragStart(e, num)}
+              onDragOver={(e) => handleDragOver(e, num)}
+              onDragLeave={handleDragLeave}
+              onDrop={(e) => handleDrop(e, num)}
+              onDragEnd={handleDragEnd}
             >
               {num.value}
-            </button>
-          ))}
-        </div>
-      </div>
-      
-      {/* Intermediate Results */}
-      {intermediateResults.length > 0 && (
-        <div className="intermediate-section">
-          <h3>Working Numbers</h3>
-          <div className="intermediate-tiles">
-            {intermediateResults.map((num) => (
-              <button
-                key={num.id}
-                className="number-tile intermediate"
-                onClick={() => handleNumberClick({ 
-                  id: num.id, 
-                  value: num.value, 
-                  isIntermediate: true 
-                })}
-              >
-                {num.value}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      
-      {/* Operators */}
-      <div className="operators-section">
-        <div className="operator-buttons">
-          {operators.map(op => (
-            <button
-              key={op}
-              className="operator-btn"
-              onClick={() => dispatch(selectOperator(op))}
-              disabled={currentExpression.length !== 1}
-            >
-              {op}
             </button>
           ))}
         </div>
@@ -152,13 +155,6 @@ function GameBoard() {
       {/* Action Buttons */}
       <div className="action-buttons">
         <button 
-          className="action-btn clear"
-          onClick={() => dispatch(clearExpression())}
-          disabled={currentExpression.length === 0}
-        >
-          Clear
-        </button>
-        <button 
           className="action-btn undo"
           onClick={() => dispatch(undoLastStep())}
           disabled={steps.length === 0}
@@ -172,6 +168,33 @@ function GameBoard() {
           Done
         </button>
       </div>
+      
+      {/* Operator Selection Modal */}
+      {showOperatorModal && pendingOperation && (
+        <div className="modal-overlay" onClick={cancelOperation}>
+          <div className="operator-modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-numbers">
+              <span className="modal-number">{pendingOperation.first.value}</span>
+              <span className="modal-operator">?</span>
+              <span className="modal-number">{pendingOperation.second.value}</span>
+            </div>
+            <div className="modal-operators">
+              {operators.map(op => (
+                <button
+                  key={op}
+                  className="modal-operator-btn"
+                  onClick={() => handleOperatorSelect(op)}
+                >
+                  {op}
+                </button>
+              ))}
+            </div>
+            <button className="modal-cancel" onClick={cancelOperation}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
