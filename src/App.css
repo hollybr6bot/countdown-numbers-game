@@ -1,0 +1,590 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 1.5rem;
+  background: linear-gradient(180deg, rgba(30, 136, 229, 0.2) 0%, transparent 100%);
+}
+
+.header h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: var(--primary);
+  text-shadow: 0 0 20px rgba(30, 136, 229, 0.5);
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: var(--text-muted);
+  letter-spacing: 0.2em;
+  margin-top: 0.25rem;
+}
+
+/* Main */
+.main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 1rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* Setup Screen */
+.setup-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.setup-card {
+  background: var(--bg-card);
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.setup-card h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.setup-hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+.large-count-selector {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.count-btn {
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--primary);
+  background: transparent;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: bold;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.count-btn:hover {
+  background: rgba(30, 136, 229, 0.2);
+}
+
+.count-btn.active {
+  background: var(--primary);
+  color: white;
+}
+
+.selection-preview {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  font-size: 0.875rem;
+}
+
+.large-preview {
+  color: var(--secondary);
+}
+
+.small-preview {
+  color: var(--primary);
+}
+
+.start-btn {
+  background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+  border: none;
+  color: white;
+  font-size: 1.25rem;
+  font-weight: bold;
+  padding: 1rem 3rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(255, 152, 0, 0.4);
+}
+
+/* Game Board */
+.game-board {
+  width: 100%;
+  max-width: 500px;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.target-display {
+  background: var(--bg-card);
+  padding: 1rem 1.5rem;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.target-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+
+.target-value {
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.timer {
+  background: var(--bg-card);
+  padding: 1rem 1.5rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  transition: background 0.3s;
+}
+
+.timer.warning {
+  background: rgba(255, 152, 0, 0.2);
+}
+
+.timer.critical {
+  background: rgba(244, 67, 54, 0.2);
+  animation: pulse 0.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.timer-value {
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.timer-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Expression Area */
+.expression-area {
+  background: var(--bg-card);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.current-expression {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.5rem;
+}
+
+.expr-item.number {
+  background: var(--primary);
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  font-weight: bold;
+}
+
+.expr-item.operator {
+  color: var(--secondary);
+  font-size: 2rem;
+}
+
+.placeholder {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* Numbers Section */
+.numbers-section,
+.intermediate-section {
+  margin-bottom: 1rem;
+}
+
+.numbers-section h3,
+.intermediate-section h3,
+.steps-section h3 {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.05em;
+}
+
+.number-tiles,
+.intermediate-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.number-tile {
+  width: 65px;
+  height: 65px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border: none;
+  border-radius: 0.5rem;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.number-tile:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 5px 15px rgba(30, 136, 229, 0.4);
+}
+
+.number-tile.used {
+  background: var(--bg-light);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.number-tile.intermediate {
+  background: linear-gradient(135deg, var(--success) 0%, #388e3c 100%);
+}
+
+/* Operators */
+.operators-section {
+  margin-bottom: 1rem;
+}
+
+.operator-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.operator-btn {
+  width: 60px;
+  height: 60px;
+  background: var(--bg-card);
+  border: 2px solid var(--secondary);
+  border-radius: 0.5rem;
+  color: var(--secondary);
+  font-size: 1.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.operator-btn:hover:not(:disabled) {
+  background: var(--secondary);
+  color: white;
+}
+
+.operator-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Steps */
+.steps-section {
+  margin-bottom: 1rem;
+}
+
+.steps-list {
+  background: var(--bg-card);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+
+.step {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.875rem;
+  padding: 0.25rem 0;
+  color: var(--text-muted);
+}
+
+/* Result Display */
+.result-display {
+  background: var(--bg-card);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.result-display.exact {
+  background: rgba(76, 175, 80, 0.2);
+  border: 2px solid var(--success);
+}
+
+.result-label {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-right: 0.5rem;
+}
+
+.result-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.exact-badge {
+  display: inline-block;
+  background: var(--success);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  margin-left: 0.75rem;
+  animation: bounce 0.5s;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.action-btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.action-btn.clear {
+  background: var(--bg-light);
+  color: var(--text);
+}
+
+.action-btn.undo {
+  background: var(--bg-light);
+  color: var(--text);
+}
+
+.action-btn.done {
+  background: var(--success);
+  color: white;
+}
+
+.action-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+/* Results Screen */
+.results-screen {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  padding-top: 1rem;
+}
+
+.results-card {
+  background: var(--bg-card);
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+  max-width: 450px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.results-card h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.target-result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.target-box,
+.answer-box {
+  background: var(--bg-light);
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+}
+
+.target-box .label,
+.answer-box .label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.target-box .value,
+.answer-box .value {
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.target-box .value {
+  color: var(--secondary);
+}
+
+.arrow {
+  font-size: 1.5rem;
+  color: var(--text-muted);
+}
+
+.score-display {
+  margin-bottom: 1rem;
+}
+
+.score-display.perfect .score-value {
+  color: var(--success);
+  animation: bounce 0.5s;
+}
+
+.score-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.score-label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.message {
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.your-solution,
+.optimal-solution {
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+
+.your-solution h3,
+.optimal-solution h3 {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.solution-steps {
+  background: var(--bg-light);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+
+.solution-step {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.875rem;
+  padding: 0.25rem 0;
+}
+
+.no-solution {
+  color: var(--text-muted);
+  font-style: italic;
+  font-size: 0.875rem;
+}
+
+.play-again-btn {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border: none;
+  color: white;
+  font-size: 1.25rem;
+  font-weight: bold;
+  padding: 1rem 3rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.play-again-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(30, 136, 229, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .header h1 {
+    font-size: 1.75rem;
+  }
+  
+  .number-tile {
+    width: 55px;
+    height: 55px;
+    font-size: 1.25rem;
+  }
+  
+  .operator-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+  }
+  
+  .target-value {
+    font-size: 2rem;
+  }
+}

@@ -1,0 +1,30 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primary: #1e88e5;
+  --primary-dark: #1565c0;
+  --secondary: #ff9800;
+  --secondary-dark: #f57c00;
+  --success: #4caf50;
+  --danger: #f44336;
+  --bg-dark: #0a1628;
+  --bg-card: #122540;
+  --bg-light: #1a3a5c;
+  --text: #ffffff;
+  --text-muted: #90a4ae;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  background: linear-gradient(135deg, var(--bg-dark) 0%, #0d2137 100%);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
